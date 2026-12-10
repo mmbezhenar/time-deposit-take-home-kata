@@ -7,6 +7,6 @@ final class PremiumPlan implements InterestPlan {
 
     @Override
     public double monthlyInterest(double balance, long ageInDays) {
-        return ageInDays > DAYS_WITHOUT_INTEREST ? balance * ANNUAL_RATE / MONTHS_PER_YEAR : 0;
+        return ageInDays > DAYS_WITHOUT_INTEREST ? InterestPlan.oneMonthOfInterest(balance, ANNUAL_RATE) : 0;
     }
 }

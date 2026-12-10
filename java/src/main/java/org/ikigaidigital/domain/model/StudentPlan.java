@@ -7,6 +7,6 @@ final class StudentPlan implements InterestPlan {
 
     @Override
     public double monthlyInterest(double balance, long ageInDays) {
-        return ageInDays < INTEREST_STOPS_AT_DAYS ? balance * ANNUAL_RATE / MONTHS_PER_YEAR : 0;
+        return ageInDays < INTEREST_STOPS_AT_DAYS ? InterestPlan.oneMonthOfInterest(balance, ANNUAL_RATE) : 0;
     }
 }

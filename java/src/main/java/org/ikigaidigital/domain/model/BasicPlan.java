@@ -6,6 +6,6 @@ final class BasicPlan implements InterestPlan {
 
     @Override
     public double monthlyInterest(double balance, long ageInDays) {
-        return balance * ANNUAL_RATE / MONTHS_PER_YEAR;
+        return InterestPlan.oneMonthOfInterest(balance, ANNUAL_RATE);
     }
 }
