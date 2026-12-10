@@ -1,5 +1,85 @@
 # Time Deposit Refactoring Kata - Take-Home Assignment
 
+## Solution
+
+The solution is in `java/`: a Spring Boot service around the unchanged calculator, with PostgreSQL
+persistence and exactly two endpoints. Only the Java starter is kept in this fork. My assumptions
+are in [ASSUMPTIONS.md](ASSUMPTIONS.md) and the AI workflow in [AI_USAGE.md](AI_USAGE.md). The
+original brief follows below, unchanged.
+
+### Run it
+
+You need JDK 17 or newer, Maven 3.9 or newer, and Docker.
+
+```shell
+cd java
+docker compose up -d      # PostgreSQL 18 on localhost:5432
+mvn spring-boot:run       # the service on http://localhost:8080
+```
+
+On the first start Flyway creates the two tables and adds six demo time deposits.
+
+### Trigger the endpoints from Swagger UI
+
+Open <http://localhost:8080/swagger-ui.html>. It shows the hand-written contract,
+[`openapi.yaml`](java/infrastructure/adapters/web/src/main/resources/static/openapi.yaml).
+
+1. Expand `GET /api/v1/time-deposits`, press **Try it out**, then **Execute**. The response lists
+   the six demo deposits with their withdrawals.
+2. Expand `POST /api/v1/time-deposits/update-balances`, press **Try it out**, set `asOfDate` to
+   `2024-06-30` and press **Execute**. The response is `204`. With `asOfDate` empty the service
+   uses today's date.
+3. Execute the `GET` again. Three deposits have earned a month of interest and three have not:
+
+| id | Plan | Age on 2024-06-30 | Balance before | Balance after |
+|---:|---|---:|---:|---:|
+| 1 | basic | 30 days | 10000.00 | 10000.00 |
+| 2 | basic | 31 days | 10000.00 | 10008.33 |
+| 3 | student | 365 days | 20000.00 | 20050.00 |
+| 4 | student | 366 days | 20000.00 | 20000.00 |
+| 5 | premium | 45 days | 30000.00 | 30000.00 |
+| 6 | premium | 46 days | 30000.00 | 30125.00 |
+
+The same from a terminal:
+
+```shell
+curl http://localhost:8080/api/v1/time-deposits
+curl -X POST "http://localhost:8080/api/v1/time-deposits/update-balances?asOfDate=2024-06-30"
+```
+
+To start again from the demo data, stop the service, run `docker compose down -v` and repeat the
+two commands from "Run it".
+
+### Layout
+
+Hexagonal architecture with one Maven module per layer, so the compiler enforces the dependency
+direction.
+
+| Module | Depends on | Holds |
+|---|---|---|
+| `domain-model` | nothing | the time deposit and its interest plans |
+| `application` | `domain-model` | the calculator, ports and use-case services |
+| `infrastructure/adapters/web` | `application` | controller, OpenAPI contract, Swagger UI |
+| `infrastructure/adapters/persistence` | `application` | JDBC repository, Flyway migrations |
+| `infrastructure/bootstrap` | both adapters | Spring Boot application and wiring |
+| `component-test` | all of the above | tests of the running service, coverage report |
+
+### Tests
+
+`mvn verify` in `java/` runs all of them. Docker must be running, because Testcontainers starts
+PostgreSQL.
+
+| Module | Tests | What they prove |
+|---|---:|---|
+| `application` | 33 | The calculator's results did not change: characterization tests with literal expected values, written against the untouched starter before any refactoring. |
+| `domain-model` | 2 | A deposit keeps its withdrawals immutable. |
+| `infrastructure/adapters/persistence` | 4 | The repository against PostgreSQL: what cannot be seen through the API. |
+| `component-test` | 4 | Both endpoints over HTTP against PostgreSQL. |
+
+`mvn verify` also writes a coverage report for all modules to
+`java/component-test/target/site/jacoco-aggregate/index.html`, and CI prints the totals in the
+summary of every run.
+
 ## Background
 
 At XA Bank, a junior developer implemented the domain logic for a time deposit (savings)
