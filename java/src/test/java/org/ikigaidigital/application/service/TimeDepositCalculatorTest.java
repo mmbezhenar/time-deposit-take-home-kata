@@ -1,5 +1,6 @@
-package org.ikigaidigital;
+package org.ikigaidigital.application.service;
 
+import org.ikigaidigital.domain.model.TimeDeposit;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

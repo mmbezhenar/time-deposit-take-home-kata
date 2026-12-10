@@ -1,8 +1,15 @@
-package org.ikigaidigital;
+package org.ikigaidigital.domain.model;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 public class TimeDeposit {
+
+    private static final int DAYS_WITHOUT_INTEREST = 30;
+    private static final int CENT_DECIMAL_PLACES = 2;
+
     private int id;
     private String planType;
     private Double balance;
@@ -40,11 +47,23 @@ public class TimeDeposit {
         return lastInterestAppliedDate;
     }
 
-    public void setBalance(Double balance) {
-        this.balance = balance;
+    public void applyMonthlyInterest(LocalDate asOfDate) {
+        double interest = monthlyInterest(asOfDate);
+        balance += roundToCents(interest);
+        if (interest > 0) {
+            lastInterestAppliedDate = asOfDate;
+        }
     }
 
-    public void setLastInterestAppliedDate(LocalDate lastInterestAppliedDate) {
-        this.lastInterestAppliedDate = lastInterestAppliedDate;
+    private double monthlyInterest(LocalDate asOfDate) {
+        long ageInDays = ChronoUnit.DAYS.between(openedDate, asOfDate);
+        if (ageInDays <= DAYS_WITHOUT_INTEREST) {
+            return 0;
+        }
+        return InterestPlans.forType(planType).monthlyInterest(balance, ageInDays);
+    }
+
+    private static double roundToCents(double amount) {
+        return new BigDecimal(amount).setScale(CENT_DECIMAL_PLACES, RoundingMode.HALF_UP).doubleValue();
     }
 }
