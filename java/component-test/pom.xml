@@ -13,11 +13,31 @@
     <artifactId>time-deposit-component-test</artifactId>
 
     <dependencies>
+        <!-- The coverage report spans the modules listed here; test scope would leave their classes out. -->
+        <dependency>
+            <groupId>org.ikigaidigital</groupId>
+            <artifactId>time-deposit-domain-model</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.ikigaidigital</groupId>
+            <artifactId>time-deposit-application</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.ikigaidigital</groupId>
+            <artifactId>time-deposit-adapter-web</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.ikigaidigital</groupId>
+            <artifactId>time-deposit-adapter-persistence</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <dependency>
             <groupId>org.ikigaidigital</groupId>
             <artifactId>time-deposit-bootstrap</artifactId>
             <version>${project.version}</version>
-            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -45,4 +65,22 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>report-aggregate</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report-aggregate</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
 </project>

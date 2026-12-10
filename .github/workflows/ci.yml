@@ -22,3 +22,16 @@ jobs:
           cache-dependency-path: java/**/pom.xml
       - run: mvn -B -ntp verify
         working-directory: java
+      - name: Coverage summary
+        working-directory: java
+        run: |
+          awk -F, '
+            NR > 1 { lines_missed += $8; lines_covered += $9; branches_missed += $6; branches_covered += $7 }
+            END {
+              print "### Test coverage of the whole project"
+              print ""
+              print "| | Covered | Total | % |"
+              print "|---|---:|---:|---:|"
+              printf "| Lines | %d | %d | %.1f |\n", lines_covered, lines_covered + lines_missed, 100 * lines_covered / (lines_covered + lines_missed)
+              printf "| Branches | %d | %d | %.1f |\n", branches_covered, branches_covered + branches_missed, 100 * branches_covered / (branches_covered + branches_missed)
+            }' component-test/target/site/jacoco-aggregate/jacoco.csv | tee -a "$GITHUB_STEP_SUMMARY"
