@@ -18,6 +18,8 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureRestTestClient
 @Testcontainers
@@ -174,5 +176,18 @@ class TimeDepositApiTest {
                           }
                         ]
                         """, JsonCompareMode.STRICT);
+    }
+
+    @Test
+    void printsALargeBalanceAsAPlainDecimalWithTwoPlaces() {
+        jdbcClient.sql("""
+                INSERT INTO time_deposits (id, plan_type, opened_date, last_interest_applied_date, balance) VALUES
+                    (1, 'basic', '2024-06-01', NULL, 12345678.90)
+                """).update();
+
+        restTestClient.get().uri("/api/v1/time-deposits")
+                .exchange()
+                .expectBody(String.class)
+                .value(body -> assertThat(body).contains("\"balance\":12345678.90"));
     }
 }
