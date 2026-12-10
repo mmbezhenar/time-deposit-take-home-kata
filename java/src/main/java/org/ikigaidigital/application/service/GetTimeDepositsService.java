@@ -16,6 +16,6 @@ public class GetTimeDepositsService implements GetTimeDepositsUseCase {
 
     @Override
     public List<TimeDeposit> getTimeDeposits() {
-        return timeDepositRepository.findAll();
+        return timeDepositRepository.findAllWithWithdrawals();
     }
 }

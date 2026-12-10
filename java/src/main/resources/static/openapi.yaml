@@ -22,6 +22,27 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/TimeDepositResponse'
+  /api/v1/time-deposits/update-balances:
+    post:
+      tags:
+        - Time Deposits
+      operationId: updateBalances
+      summary: Update the balances of all time deposits
+      description: >-
+        Adds one month of interest to every time deposit that earns it as of the given date.
+        Every call adds another month, so calling it twice applies the interest twice.
+      parameters:
+        - name: asOfDate
+          in: query
+          required: false
+          description: The date the age of each deposit is counted to. Defaults to today.
+          schema:
+            type: string
+            format: date
+          example: '2024-06-30'
+      responses:
+        '204':
+          description: The balances are updated.
 components:
   schemas:
     TimeDepositResponse:

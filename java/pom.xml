@@ -100,6 +100,7 @@
                                 <skipDefaultInterface>true</skipDefaultInterface>
                                 <useResponseEntity>false</useResponseEntity>
                                 <useSpringBoot4>true</useSpringBoot4>
+                                <useJspecify>true</useJspecify>
                                 <useTags>true</useTags>
                                 <useBeanValidation>false</useBeanValidation>
                                 <openApiNullable>false</openApiNullable>
