@@ -66,9 +66,10 @@ Each entry says what the brief leaves open, what I assumed, and why.
 
 ## Stack and repository
 
-- **Java version.** The brief names JDK 17 for the starter and allows any tools. I used Java 25,
-  the current LTS, with Spring Boot 4.2, so every dependency is on a supported release with no
-  known vulnerabilities. Reviewers need JDK 25.
+- **Java version.** The brief names JDK 17 for the starter and allows any tools. The build targets
+  Java 17, so it runs on the JDK the brief names and on anything newer; I checked JDK 17 and
+  JDK 25. Spring Boot is 4.2, so every dependency is on a supported release with no known
+  vulnerabilities.
 - **Database.** The brief says "a database". I used PostgreSQL 18; the Flyway version that Spring
   Boot manages is not yet verified against PostgreSQL 19.
 - **Other starters.** The brief says to pick exactly one, so the other four are removed from this

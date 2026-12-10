@@ -18,9 +18,9 @@ How I steered it:
   before any code changed.
 - **Small pull requests.** Each step went through its own pull request in this fork with CI on it.
   I reviewed each one, asked for changes where I disagreed, and merged it myself.
-- **Decisions stayed with me.** Among them: Java 25 and Spring Boot 4, Spring JDBC rather than
-  JPA, the interest rules in the domain model with one class per plan, the Maven module layout,
-  and which tests are worth having.
+- **Decisions stayed with me.** Among them: Java 17 as the build target with Spring Boot 4, Spring
+  JDBC rather than JPA, the interest rules in the domain model with one class per plan, the Maven
+  module layout, and which tests are worth having.
 
 What the agent did to check its own work, beyond running the tests:
 

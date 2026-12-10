@@ -9,7 +9,7 @@ original brief follows below, unchanged.
 
 ### Run it
 
-You need **JDK 25**, Maven 3.9 or newer, and Docker.
+You need JDK 17 or newer, Maven 3.9 or newer, and Docker.
 
 ```shell
 cd java
@@ -74,7 +74,7 @@ PostgreSQL.
 | `application` | 33 | The calculator's results did not change: characterization tests with literal expected values, written against the untouched starter before any refactoring. |
 | `domain-model` | 2 | A deposit keeps its withdrawals immutable. |
 | `infrastructure/adapters/persistence` | 4 | The repository against PostgreSQL: what cannot be seen through the API. |
-| `component-test` | 3 | Both endpoints over HTTP against PostgreSQL. |
+| `component-test` | 4 | Both endpoints over HTTP against PostgreSQL. |
 
 `mvn verify` also writes a coverage report for all modules to
 `java/component-test/target/site/jacoco-aggregate/index.html`, and CI prints the totals in the
