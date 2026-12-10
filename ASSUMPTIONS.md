@@ -17,6 +17,9 @@ Each entry says what the brief leaves open, what I assumed, and why.
   and leaves the date alone. The brief says the code wins.
 - **Type of money.** The balance stays a `Double`, as in the starter, and is stored as
   `NUMERIC(19, 2)`. Changing the arithmetic could move a result by a cent.
+- **Type of a withdrawal amount.** A `BigDecimal`, not a `Double` like the balance. The balance is
+  a `Double` only because the calculator works on it; nothing calculates with a withdrawal, so it
+  keeps the exact value of its `Decimal` column.
 - **Do withdrawals affect interest?** No. The calculator never looks at them, so they are stored
   and returned and nothing else.
 - **Is the update idempotent?** No. Every call adds another month of interest. The starter writes
@@ -33,10 +36,14 @@ Each entry says what the brief leaves open, what I assumed, and why.
 - **Shape of a withdrawal in the response.** The brief lists `withdrawals` as a field of a deposit,
   so they are nested, each with `amount` and `date`. The withdrawal's own id and `timeDepositId`
   are left out: nesting already says which deposit it belongs to.
+- **Balance in the response.** A JSON number with two decimal places, like the amount of a
+  withdrawal. A `Double` written as it is would turn 12345678.90 into `1.23456789E7`.
 - **Ordering and paging.** Deposits come ordered by id, withdrawals by their id, with no paging:
   the brief asks for all time deposits.
 - **Invalid input.** Not handled beyond what the framework does (a malformed date gets a `400`).
   The brief says it is not required.
+- **Authentication.** There is none. The brief names no users or roles, so both endpoints are
+  open; a real deployment would at least restrict the update.
 - **What counts as an endpoint.** The Swagger UI page and the contract file are documentation.
   There is no health endpoint.
 
