@@ -4,8 +4,10 @@ import org.ikigaidigital.application.port.out.TimeDepositRepository;
 import org.ikigaidigital.domain.model.TimeDeposit;
 import org.ikigaidigital.domain.model.Withdrawal;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.support.SqlArrayValue;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -26,6 +28,19 @@ public class JdbcTimeDepositRepository implements TimeDepositRepository {
             FROM withdrawals
             ORDER BY id
             """;
+    private static final String UPDATE_BALANCES = """
+            UPDATE time_deposits
+            SET balance = updated.balance,
+                last_interest_applied_date = updated.last_interest_applied_date
+            FROM unnest(:ids, :balances, :lastInterestAppliedDates)
+                AS updated (id, balance, last_interest_applied_date)
+            WHERE time_deposits.id = updated.id
+              AND (time_deposits.balance, time_deposits.last_interest_applied_date)
+                  IS DISTINCT FROM (updated.balance, updated.last_interest_applied_date)
+            """;
+    private static final String INTEGER_TYPE = "integer";
+    private static final String NUMERIC_TYPE = "numeric";
+    private static final String DATE_TYPE = "date";
 
     private final JdbcClient jdbcClient;
 
@@ -35,7 +50,30 @@ public class JdbcTimeDepositRepository implements TimeDepositRepository {
 
     @Override
     public List<TimeDeposit> findAll() {
-        Map<Integer, List<Withdrawal>> withdrawalsByTimeDepositId = findWithdrawalsByTimeDepositId();
+        return findTimeDeposits(Map.of());
+    }
+
+    @Override
+    public List<TimeDeposit> findAllWithWithdrawals() {
+        return findTimeDeposits(findWithdrawalsByTimeDepositId());
+    }
+
+    @Override
+    public int updateAll(List<TimeDeposit> timeDeposits) {
+        return jdbcClient.sql(UPDATE_BALANCES)
+                .param("ids", new SqlArrayValue(INTEGER_TYPE, timeDeposits.stream()
+                        .map(TimeDeposit::getId)
+                        .toArray()))
+                .param("balances", new SqlArrayValue(NUMERIC_TYPE, timeDeposits.stream()
+                        .map(timeDeposit -> BigDecimal.valueOf(timeDeposit.getBalance()))
+                        .toArray()))
+                .param("lastInterestAppliedDates", new SqlArrayValue(DATE_TYPE, timeDeposits.stream()
+                        .map(TimeDeposit::getLastInterestAppliedDate)
+                        .toArray()))
+                .update();
+    }
+
+    private List<TimeDeposit> findTimeDeposits(Map<Integer, List<Withdrawal>> withdrawalsByTimeDepositId) {
         return jdbcClient.sql(SELECT_TIME_DEPOSITS)
                 .query((resultSet, rowNumber) -> toTimeDeposit(resultSet, withdrawalsByTimeDepositId))
                 .list();
