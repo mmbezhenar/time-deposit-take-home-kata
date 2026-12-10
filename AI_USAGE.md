@@ -40,14 +40,14 @@ Haiku 5.5.
 ## Cost
 
 A Claude Max 20x subscription, so nothing was charged per token. Approximate token counts from
-the local session transcripts, over about 360 model calls:
+the local session transcripts, over about 400 model calls:
 
 | | Tokens |
 |---|---:|
-| Input, not cached | under 1 thousand |
-| Output | 1.1 million |
-| Cache writes | 1.7 million |
-| Cache reads | 77 million |
+| Input, not cached | about 1 thousand |
+| Output | 1.2 million |
+| Cache writes | 1.8 million |
+| Cache reads | 83 million |
 
 Where it went, from the same transcripts: about 80% of the output is the model's reasoning, not
 code; the context grew to about 365 thousand tokens four times before it was compacted; reading
