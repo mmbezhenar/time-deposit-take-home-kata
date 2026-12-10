@@ -48,3 +48,10 @@ the local session transcripts, over about 360 model calls:
 | Output | 1.1 million |
 | Cache writes | 1.7 million |
 | Cache reads | 77 million |
+
+Where it went, from the same transcripts: about 80% of the output is the model's reasoning, not
+code; the context grew to about 365 thousand tokens four times before it was compacted; reading
+and searching the code took about 40 thousand tokens in total, around 1% of the cost. I used the
+top model for every step on purpose: I wanted the best result I could get, and it is my own
+subscription. On a team budget I would lower the effort for mechanical steps such as the module
+split and the docs, and start a fresh session for every pull request.
