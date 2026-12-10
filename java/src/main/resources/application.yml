@@ -1,0 +1,5 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/time_deposits
+    username: time_deposits
+    password: time_deposits
