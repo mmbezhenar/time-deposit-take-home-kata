@@ -19,6 +19,6 @@ jobs:
           distribution: temurin
           java-version: 25
           cache: maven
-          cache-dependency-path: java/pom.xml
+          cache-dependency-path: java/**/pom.xml
       - run: mvn -B -ntp verify
         working-directory: java
